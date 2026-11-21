@@ -11,7 +11,7 @@ set -euo pipefail
 BASE="${1:?사용법: scripts/load-test-remote.sh <BASE_URL> [MULT] [DURATION] [LABEL]}"
 MULT="${2:-1}"
 DURATION="${3:-2m}"
-LABEL="${4:-$(hostname -s)}"
+LABEL="${4:-$(uname -n | cut -d. -f1)}"   # CloudShell 에는 hostname 명령이 없다(47단계)
 : "${ADMIN_TOKEN:?ADMIN_TOKEN 환경 변수가 없습니다(read -s ADMIN_TOKEN; export ADMIN_TOKEN)}"
 # 토큰은 k6 명령줄(-e)로 넘기지 않는다. 명령줄은 같은 컴퓨터의 ps 에 그대로 보인다(37단계 뒤 발견).
 # k6 는 셸 환경 변수를 __ENV 로 읽으므로 export 만 해 두면 스크립트에서 __ENV.ADMIN_TOKEN 으로 보인다
