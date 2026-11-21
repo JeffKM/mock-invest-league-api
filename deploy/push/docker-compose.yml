@@ -1,0 +1,23 @@
+# 46단계 시세 푸시 서버(Netty) 전용 EC2 의 compose. 서버의 /opt/league-push 에 docker-compose.yml 로 올린다(upload.sh --push).
+# 본 API 서버와 같은 서버에 두면 12배 몰림에서 본 API 힙이 스왑으로 밀렸다(46단계). Redis 는 본 API 서버에 있다.
+# .env: REDIS_HOST=<본 API 서버 사설 IP>, REDIS_PASSWORD=<본 API 서버 .env 와 같은 값>
+# GET http://<푸시 서버 주소>:8081/contests/{id}/stream (SSE)
+services:
+  push:
+    image: ${PUSH_IMAGE:?PUSH_IMAGE 가 비었습니다. deploy.sh 로 띄우세요}
+    container_name: league-push
+    environment:
+      REDIS_HOST: ${REDIS_HOST:?.env 에 REDIS_HOST(본 API 서버 사설 IP)가 없습니다}
+      REDIS_PORT: "6379"
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?.env 에 REDIS_PASSWORD 가 없습니다}
+      # 256MB(힙 128MB)에서 연결 2,000 은 방송 지연 p99 0.5초, 3,000 부터 GC 로 15초 넘게 튀었다(45단계). 넘으면 503
+      PUSH_MAX_CONNECTIONS: "2000"
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+    mem_limit: 256m          # 서버를 혼자 쓰지만 연결 상한을 잰 조건(45단계)을 그대로 둔다. 올리려면 다시 잰다
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

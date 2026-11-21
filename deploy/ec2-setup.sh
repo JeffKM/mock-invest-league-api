@@ -39,5 +39,5 @@ net.netfilter.nf_conntrack_tcp_timeout_time_wait = 30
 CONF
 sysctl --system > /dev/null
 
-mkdir -p /opt/league
-chown ec2-user:ec2-user /opt/league
+mkdir -p /opt/league /opt/league-push   # 46단계: 푸시 서버는 /opt/league-push 를 쓴다
+chown ec2-user:ec2-user /opt/league /opt/league-push
